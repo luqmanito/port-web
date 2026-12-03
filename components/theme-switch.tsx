@@ -3,9 +3,13 @@
 import { useTheme } from "@/context/theme-context";
 import React from "react";
 import { BsMoon, BsSun } from "react-icons/bs";
+import { usePathname } from "next/navigation";
 
 export default function ThemeSwitch() {
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/shopee-commission-helper")) return null;
 
   return (
     <button
