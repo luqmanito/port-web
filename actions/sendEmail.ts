@@ -8,19 +8,31 @@ import ContactFormEmail from "@/email/contact-form-email";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const sendEmail = async (formData: FormData) => {
-  const senderEmail = formData.get("senderEmail");
+  if (formData.getAll("website").some((value) => value !== "")) {
+    return {};
+  }
+
+  const email = formData.get("senderEmail");
+  const senderEmail = typeof email === "string" ? email.trim() : email;
   const message = formData.get("message");
 
-  // simple server-side validation
-  if (!validateString(senderEmail, 500)) {
+  if (
+    !validateString(senderEmail, 500) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)
+  ) {
     return {
       error: "Invalid sender email",
     };
   }
-  if (!validateString(message, 5000)) {
+  if (!validateString(message, 5000) || !message.trim()) {
     return {
       error: "Invalid message",
     };
+  }
+
+  // Repeated spam consists of a single long, mixed-case letter sequence.
+  if (/^(?=[a-z]*[A-Z])(?=[A-Z]*[a-z])[A-Za-z]{16,}$/.test(message.trim())) {
+    return { error: "Please write a short sentence describing your message." };
   }
 
   let data;
